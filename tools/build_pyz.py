@@ -292,7 +292,7 @@ def build_pyz(dest_dir: Path) -> Path:
         SRC,
         pyz_path,
         interpreter="/usr/bin/env python3",
-        main="cwc.cli:main",
+        main="cwc.cli:zipapp_main",
         compressed=True,
         filter=_include_in_pyz,
     )
