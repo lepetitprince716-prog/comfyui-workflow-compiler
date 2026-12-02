@@ -10,7 +10,7 @@ import os
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import Any, Iterable, Sequence, TextIO
+from typing import Any, Iterable, NoReturn, Sequence, TextIO
 
 from cwc import TOOL_NAME, __version__
 from cwc.emit.canonical import json_bytes, write_atomic
@@ -375,6 +375,11 @@ def main(argv: Sequence[str] | None = None, out: TextIO | None = None, err: Text
     stdout.flush()  # a closed pipe shows up here, not only at exit
     stderr.flush()
     return code
+
+
+def zipapp_main() -> NoReturn:
+    """Exit with the command status, which zipapp's launcher otherwise discards."""
+    raise SystemExit(main())
 
 
 class _ClosedPipeSafe(io.TextIOBase):

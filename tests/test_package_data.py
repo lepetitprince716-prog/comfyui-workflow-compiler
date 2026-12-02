@@ -154,6 +154,15 @@ class BuiltPyzTest(unittest.TestCase):
         self.assertEqual(rendered.returncode, 0, rendered.stderr)
         self.assertTrue((self.work / "out" / "graph.svg").stat().st_size > 0)
 
+    def test_compile_errors_return_nonzero_exit_status(self):
+        doc = txt2img()
+        doc["decode"]["class_type"] = "VAEDecodeNope"
+        (self.work / "bad.json").write_text(json.dumps(doc), encoding="utf-8")
+
+        compiled = self.run_pyz("compile", "bad.json", "-o", "out")
+        self.assertIn("E1:", compiled.stderr)
+        self.assertEqual(compiled.returncode, 3, compiled.stderr)
+
     def test_portable_zip_contains_launchers_and_examples(self):
         with zipfile.ZipFile(self.portable) as archive:
             names = set(archive.namelist())
