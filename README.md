@@ -1,13 +1,9 @@
-<p align="right"><a href="README.zh-CN.md">简体中文</a> · <a href="showcase/README.md">Tutorial &amp; Showcase</a></p>
+<p align="right"><a href="README.zh-CN.md">简体中文</a> · <a href="showcase/README.md">Tutorial and examples</a></p>
 
 <h1 align="center">comfyui-workflow-compiler (<code>cwc</code>)</h1>
 
 <p align="center">
   Compile a flat ComfyUI API graph—written by a coding agent, exported from ComfyUI, or crafted by hand—into a clean, grouped, human-readable <code>.ui.json</code> canvas with native reroutes and verified prompt equivalence.
-</p>
-
-<p align="center">
-  <strong>Zero external dependencies</strong> · <strong>702 bundled core nodes</strong> · <strong>Single-file <code>cwc.pyz</code></strong> · <strong>7 layout presets</strong> · <strong>In-canvas Quick Guide</strong>
 </p>
 
 <p align="center">
@@ -24,33 +20,35 @@ The screenshot above shows the left half of the canvas `cwc compile` generates f
 ## Why `cwc`?
 
 ComfyUI speaks two different JSON dialects:
-1. **The API format (`Save (API Format)`)**: A compact dictionary of `{class_type, inputs}` that scripts and coding agents (Claude Code, Cursor, Gemini, Codex) can author and diff cleanly—but **cannot be dragged onto the ComfyUI canvas** with a readable layout.
+1. **The API format (`Export (API)`)**: A compact dictionary of `{class_type, inputs}` that scripts and coding agents (Claude Code, Cursor, Gemini, Codex) can author and diff cleanly—but **cannot be dragged onto the ComfyUI canvas** with a readable layout.
 2. **The UI canvas format (`.ui.json`)**: A visual scene graph requiring pixel coordinates, renderer-specific node dimensions, positional `widgets_values` arrays (including hidden pseudo-widgets like `control_after_generate`), integer link tables, and group bounding boxes.
 
 `cwc` bridges the two. You (or your coding agent) write the declarative API graph with optional `_meta` hints; `cwc` validates every socket and widget, infers stage groups, lays out the canvas without collisions across Classic and Vue renderers, routes long wires through native LiteGraph reroutes, and verifies that the compiled canvas exports the exact same API prompt.
 
 ---
 
-## Quickstart (3 Ways to Run)
+## Quick start
 
-Requires **Python 3.10+**; the core compiler uses **nothing outside the Python standard library**.
+You need **Python 3.10 or newer**. `cwc` uses only the standard library.
 
-### Option 1: Zero-Install Single File (`cwc.pyz`) or Drag-and-Drop Portable Pack
-Download `cwc.pyz` (`~395 KB`) or `cwc-portable.zip` from Releases (or build them locally in one second with `python3 tools/build_pyz.py --portable -o dist`):
+### Option 1: One file, no install
+Download `cwc.pyz` or `cwc-portable.zip` from [Releases](https://github.com/lepetitprince716-prog/comfyui-workflow-compiler/releases). In ComfyUI, export your workflow with the Comfy menu, File, Export (API).
 
-- **Windows Drag & Drop**: Unzip `cwc-portable.zip` and drag any ComfyUI API `.json` file onto **`compile-drop-here.bat`**. An `out/` folder appears right next to your file with `<name>.ui.json` (ready to drag into ComfyUI) and `<name>.svg` (vector preview).
-- **Single-File CLI (Windows / macOS / Linux)**:
+- **Windows, drag and drop**: Unzip `cwc-portable.zip` and drag the exported `.json` file onto **`compile-drop-here.bat`**. An `out/` folder appears next to your file with `<name>.ui.json` (drag it into ComfyUI) and `<name>.svg` (a picture of the canvas).
+- **Command line (Windows, macOS, Linux)**:
   ```bash
-  python3 dist/cwc.pyz compile showcase/03-optional-style-lora.json -o out
-  python3 dist/cwc.pyz render out/03-optional-style-lora.ui.json -o out/preview.svg
+  python3 cwc.pyz compile my_graph.json -o out
+  python3 cwc.pyz render out/my_graph.ui.json -o out/preview.svg
   ```
 
-### Option 2: One-Line Run with `uvx` (No Clone Needed)
+The v0.1.0 download is older than this page. It has no `gallery` or `square` preset, no `compile --portable`, no `render --values` and no Quick Guide card, and it exits with code 0 even when a check fails. For the current version, use option 2 or 3, or build the file from a clone with `python3 tools/build_pyz.py --portable -o dist`.
+
+### Option 2: Run it with `uvx`
 ```bash
 uvx --from git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler cwc compile graph.json -o out
 ```
 
-### Option 3: Local Clone & `pip install`
+### Option 3: Clone and install
 ```bash
 git clone https://github.com/lepetitprince716-prog/comfyui-workflow-compiler
 cd comfyui-workflow-compiler
@@ -67,31 +65,31 @@ wrote out/hires.api.json
 wrote out/hires.report.json
 ```
 
-Drag `out/hires.ui.json` straight onto the ComfyUI browser canvas to open it. `hires.api.json` is the verified prompt the canvas exports (with any optional modules bypassed), and `hires.report.json` records all layout measurements and check findings.
+Drag `out/hires.ui.json` onto the ComfyUI canvas to open it. The warning only says that the canvas is wide; `--preset square` folds it. `hires.api.json` is the verified prompt the canvas exports (with any optional modules bypassed), and `hires.report.json` records all layout measurements and check findings.
 
-> **New to `cwc`?** Read the **[3-Minute Step-by-Step Tutorial & Workflow Showcase (`showcase/README.md`)](showcase/README.md)**, or jump straight to **[1-Minute Foolproof Agent Setup](#1-minute-foolproof-agent-setup)** below to let Claude Code, Cursor, Codex, or Antigravity set it up for you.
->
-> **Want Ready-to-Run Zero-Custom-Node Workflows + Sweep CLI?** Grab the companion **[Agent × ComfyUI Starter Pack (`agent-comfyui-starter-v0.1.0.zip`)](https://github.com/lepetitprince716-prog/agent-genops/releases/download/v0.1.0/agent-comfyui-starter-v0.1.0.zip)** from **[`agent-genops` Releases (`v0.1.0`)](https://github.com/lepetitprince716-prog/agent-genops/releases/tag/v0.1.0)**—includes `cwc`-compiled `.ui.json` / `.api.json` canvases (`Fast-12 OPD + 20s 1.5x HiRes` and `Optional Style LoRA A/B`), a stdlib-only `comfy_sweep.py` benchmark runner, and free SFW companion weights on **[Civitai (`lepetitprince716355`)](https://civitai.com/user/lepetitprince716355)**.
+New to `cwc`? Read the [step-by-step tutorial](showcase/README.md). To use it from Claude Code, Cursor, Codex or Antigravity, see [Set up a coding agent](#set-up-a-coding-agent).
+
+Ready-made canvases to try: [starter pack](https://github.com/lepetitprince716-prog/agent-genops/releases/tag/v0.1.0).
 
 ---
 
-## Workflow for Coding Agents
+## Use it with a coding agent
 
-### 1-Minute Foolproof Agent Setup
+### Set up a coding agent
 
-#### Option A: Zero-Config Copy-Paste Prompt (Fastest)
-Copy and paste this prompt directly into **Claude Code, Antigravity, Codex, Cursor, or Gemini CLI**—your agent will install `cwc`, learn the syntax, and start compiling immediately:
+#### Option A: Let the agent install it
+Paste this prompt into **Claude Code, Antigravity, Codex, Cursor or Gemini CLI**:
 
 ```text
 Install and configure comfyui-workflow-compiler (cwc) for this machine:
 1. Make `cwc` runnable via `uv tool install git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler` (or `pip install git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler`, or zero-install `uvx --from git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler cwc`).
 2. Install the bundled skill from `skills/comfyui-workflow-compiler/SKILL.md` in https://github.com/lepetitprince716-prog/comfyui-workflow-compiler into your active skills/rules directory.
 3. Verify with `cwc presets` and read `cwc guide` once.
-From now on, whenever I ask for a ComfyUI workflow, author the declarative API JSON first, compile it with `cwc compile --preset square --portable` (or `--preset gallery` for widescreen multi-step comparisons), and render a preview with `cwc render ... --values`.
+From now on, whenever I ask for a ComfyUI workflow, author the declarative API JSON first, compile it with `cwc compile --portable` (add `--preset square` for a compact canvas, or `--preset gallery` when it has several previews), and render a preview with `cwc render ... --values`.
 ```
 
-#### Option B: One-Command Permanent CLI + Skill Install (macOS / Linux)
-Install the `cwc` CLI globally once, then copy the bundled skill into whichever coding agent you use:
+#### Option B: Install it yourself (macOS / Linux)
+Install the `cwc` command, then copy the bundled skill to your coding agent:
 
 ```bash
 # 1. Install the cwc CLI (pick ONE: uv tool, pipx, or pip)
@@ -113,20 +111,19 @@ git clone --depth 1 https://github.com/lepetitprince716-prog/comfyui-workflow-co
 | **OpenCode / Pi / Shared Agents** | `mkdir -p ~/.agents/skills && cp -R /tmp/cwc-skill/skills/comfyui-workflow-compiler ~/.agents/skills/` |
 | **Cursor** | Copy `skills/comfyui-workflow-compiler/SKILL.md` into your project's `.cursor/rules/cwc.mdc` (or reference it with `@SKILL.md`) |
 
-> **Windows / No-Clone Tip:** You don't even need `git` or `pip`—drop `cwc.pyz` anywhere on disk and tell your agent to run `python dist/cwc.pyz guide` and `python dist/cwc.pyz compile ...`.
+> **No `git` or `pip`?** Put `cwc.pyz` from Releases in your project folder and tell your agent to run `python cwc.pyz guide` and `python cwc.pyz compile ...`.
 
-#### Option C: Ready-to-Use Everyday Prompt
-Once set up, just ask your agent in plain English:
+#### Then ask for a workflow
 
 ```text
 Build a 2-stage ComfyUI workflow for <your model/task> with an optional LoRA toggle and an in-canvas Quick Guide.
-Use cwc (`--preset square --portable`), fix all warnings until `ok`, and render a `--values` SVG preview for me.
+Use cwc (`--portable`), fix all warnings until `ok`, and render a `--values` SVG preview for me.
 (If using custom nodes, add: `--nodedefs http://127.0.0.1:8188` or `--nodedefs object_info.json`.)
 ```
 
-### The 4-Step Offline Agent Loop
+### What the agent does
 
-Point your coding agent at [`skills/comfyui-workflow-compiler/SKILL.md`](skills/comfyui-workflow-compiler/SKILL.md). The agent loop takes four fast offline commands:
+The skill is [`skills/comfyui-workflow-compiler/SKILL.md`](skills/comfyui-workflow-compiler/SKILL.md). The agent works offline in four steps:
 
 1. `cwc guide` prints the complete one-page authoring specification: input syntax, every `_meta` and `_workflow` key with its effect, and a worked example.
 2. `cwc node TYPE` shows a node's inputs, widgets with defaults, dropdown options, and outputs; `cwc node --search KW` searches across all 702 bundled core node types.
@@ -213,7 +210,7 @@ Keys that are accepted for forward compatibility but not yet rendered on the can
 
 ## Seven Presets
 
-Use `--preset <name>` (or `_workflow.layout.preset`) to pick a layout architecture, or run `cwc presets` to see when to use each. Here is the same twelve-node graph (`landscape.json`) compiled across the five classic presets, plus **`gallery`** (widescreen multi-step preview studio) and **`square`** (compact `~1.0–1.7:1` square / 4:3 dashboard):
+Use `--preset <name>` (or `_workflow.layout.preset`) to pick a layout architecture, or run `cwc presets` to see when to use each. The pictures show the same twelve-node graph (`landscape.json`) in the first five presets.
 
 ### `bento`
 
@@ -262,16 +259,11 @@ Titles stage groups `Step 1`, `Step 2`, `Step 3`, and stacks `Models` and `Contr
 
 ### `gallery`
 
-Designed for **multi-step pipelines with intermediate step previews or optional A/B comparisons**:
-- Keeps `Controls` anchored on the top-left (automatically splitting tall 5+ control cockpits into two side-by-side columns) separated from the main pipeline rail by an 80 px vertical spine, with the final output preview flush on the top-right.
-- Automatically docks intermediate dead-end preview groups (such as Stage 1 layout previews or ROI crop checks) and optional comparison branches tightly underneath the pipeline rail (`dock_steps` + spine-aware lower-band tucking) instead of wasting vertical dead space below a tall control sidebar.
-- Enlarges preview viewports uniformly across output, optional, and intermediate preview groups (`>= 560 × 540 px`). Combine with `_meta.ui_collapsed: true` to fold zero-widget plumbing nodes (`VAEDecode`, `BasicGuider`, `DisableNoise`) inside named stages for compact, studio-grade panels.
+For workflows with several previews or an A/B comparison. `Controls` stays on the top left and the final picture on the top right. Previews of single steps sit under the step they belong to, and all previews are larger (at least 560 × 540 px). To save more space, set `_meta.ui_collapsed: true` on nodes without settings, such as `VAEDecode`.
 
 ### `square`
 
-Designed for **compact square / 4:3 dashboards (`~1.0–1.7:1`)** without wide horizontal scrolling:
-- Automatically folds wide multi-stage pipelines into balanced stacked rows once total canvas aspect ratio exceeds `1.85:1`, using clean horizontal bus-corridor carriage returns (`wrap_rows: true`) while keeping strict left-to-right flow within every row (`G2 = 0` crossings, `C3 = 0`, `G9` green).
-- Keeps intermediate step previews and optional A/B comparison branches docked inside each row's width (`>= 560 × 540 px`) and reclaims the full width below the top-left Quick Guide lane on wrapped rows—ideal for laptops, 4:3 showcase screenshots, and dense multi-stage workflows.
+Folds a wide workflow into stacked rows, close to square, so you do not scroll sideways. Good for laptops and screenshots.
 
 ### `auto`
 
@@ -334,21 +326,8 @@ and `ui_optional` beats `ui_role` `cockpit` and `plumbing`.
 A key `cwc` accepts but does not use yet (`ui_locked`, `ui_expose`, `_workflow.locale`) is named in one info
 finding, E8, per compile: one stderr line that lists the keys and the nodes that set them, and,
 in the report of a successful compile, the keys one by one in `data.keys`. The exit code and
-`ok` do not change. (`_workflow.title`, `_workflow.groups.<id>.note`, and `_meta.ui_note` now
+`ok` do not change. (`_workflow.title`, `_workflow.groups.<id>.note`, and `_meta.ui_note`
 render into the in-canvas `MarkdownNote` Quick Guide card placed in the reserved top-left guide lane.)
-
-</details>
-
-<details>
-<summary>Behaviour that changed since the first version in this repository</summary>
-
-- An unknown `cwc node TYPE` exits 3; it used to exit 4. A search with no match exits 1; it used
-  to exit 0.
-- A `_meta` key that starts with `ui_` but is not one of cwc's keys is an error (E7, exit 3). It
-  used to be a warning, and the misspelt key did nothing.
-- A key that has no effect yet is named in the E8 info finding. Before, nothing said so.
-- A `_meta` key that another key of the same node overrides is an E7 warning. Before, the
-  overridden key did nothing and nothing said so.
 
 </details>
 
@@ -385,32 +364,14 @@ usual range finding, in a canvas coordinate it is past the limit above.
 
 ---
 
-## Architecture & Project Status
+## More documentation
 
-- **Working today**: The complete compilation pipeline (`normalize` → `instantiate` → `annotate` → `layout` → `route` → `notes` → `verify`), all seven layout presets (including `gallery` for widescreen multi-step previews and `square` for compact square/4:3 dashboards), in-canvas `MarkdownNote` Quick Guide cards (`C5`/`G8` verified), `--portable` compilation, `_meta.ui_collapsed` per-node plumbing folding, `render --values` visual inspection, single-file `cwc.pyz` / portable zip packaging (`tools/build_pyz.py`), agent skill package (`skills/`), and the [`showcase/`](showcase/README.md) tutorial workflows.
-- **Planned next (M3)**: Lossless geometry tidying of existing canvases (`cwc beautify`), second-round corridor widening, and PNG workflow embedding/extraction (`cwc embed` / `cwc extract`).
-
-Deep-dive engineering docs:
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Module topology, layout math, and verification rules.
-- [`docs/m0-findings.md`](docs/m0-findings.md) — Empirical measurements from live ComfyUI 0.45.0 / frontend 1.59.1.
-- [`docs/m1-templates.md`](docs/m1-templates.md) — Positional widget templates and pseudo-widget handling.
-- [`docs/m2-frontend-facts.md`](docs/m2-frontend-facts.md) — Exact group membership, node boxes, and reroute geometry in the real frontend.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): modules, layout rules and checks.
+- [`docs/m0-findings.md`](docs/m0-findings.md): how the ComfyUI frontend loads, sizes and exports nodes, measured on ComfyUI 0.45.0 / frontend 1.59.1.
+- [`docs/m1-templates.md`](docs/m1-templates.md): how `cwc learn` works out the widget order of custom nodes.
+- [`docs/m2-frontend-facts.md`](docs/m2-frontend-facts.md): how the frontend handles groups, node boxes, links and reroutes.
 
 Run the test suite with `python3 -m unittest discover -s tests`. Playwright is only required if you run the live browser oracle in `tools/oracle/` or regenerate README screenshots with [`tools/make_readme_images.py`](tools/make_readme_images.py).
-
-<details>
-<summary>Milestones</summary>
-
-| Milestone | What it covers | Status |
-|---|---|---|
-| M0 | Real-frontend oracle; measures the constants the layout depends on (`tools/oracle/`, `docs/m0-findings.md`) | done |
-| M1 | Instantiation and equivalence; an API graph becomes a canvas that exports the same prompt (`docs/m1-templates.md`) | done |
-| M2 | The layout presets (`bento`, `swimlanes`, `cockpit-split`, `tower-preview`, `stepped`, `gallery`, `square`), dual-renderer layout and native link routing checks (`docs/ARCHITECTURE.md`, `docs/m2-frontend-facts.md`) | done |
-| M3 | In-canvas `MarkdownNote` Quick Guide (`notes`, done); reroute second round, lossless tidy (`beautify`), PNG embed and extract | in progress |
-| M4 | Agent skill package ([`skills/`](skills/comfyui-workflow-compiler/SKILL.md)), standalone `cwc.pyz` packaging (`tools/build_pyz.py`), and [`showcase/`](showcase/README.md) workflows | done |
-| M5 | Optional extensions after the first release | planned |
-
-</details>
 
 ## Licence
 
