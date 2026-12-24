@@ -1,11 +1,10 @@
-# M0 findings: stages 1 and 2
+# How the ComfyUI frontend loads, sizes and exports nodes
 
-Measurements against a real frontend. Stage 1 covers checklist items 1, 2, 3 and 7. Stage 2 so
-far covers items 4 (MarkdownNote line heights) and 6 (Vue node size); item 5 is still open.
+Measured on ComfyUI 0.45.0 with frontend 1.59.1. The code cites the section numbers; there is no #5.
 
-Environment of every number below: ComfyUI 0.45.0, frontend 1.59.1, CPU only, headless Chrome
+Environment of every number below: CPU only, headless Chrome
 (`channel="chrome"`, the machine's installed Chrome) at 1920x1080, device pixel ratio 1, served
-at `https://<name>.localhost`. Stage 1 numbers (#1, #2, #3, #7) were taken on the classic
+at `https://<name>.localhost`. Sections #1, #2, #3 and #7 were measured on the classic
 renderer (`Comfy.VueNodes.Enabled` false); #4 and #6 state the renderer per number. Nothing
 here was measured on another frontend version or with custom node packs installed. Pixel
 numbers (#4, #6) depend on the fonts of the machine: they were taken with the browser's default
@@ -57,7 +56,7 @@ Conclusion: any of the six forms is accepted; the frontend repairs missing slots
 The writer should emit the form the frontend writes itself (second row of the table) so the
 file is already a fixed point of load and save.
 
-Design impact: the interleaved-by-declaration order assumed before M0 is not what the
+Design impact: the interleaved-by-declaration order assumed before measuring is not what the
 frontend writes or creates. Slot positions are never trusted by the frontend (it matches by
 name), so the interleaved form works, but it is not the canonical one.
 
@@ -245,10 +244,6 @@ not 40; the assumed values have no per-block gap, which costs 5 to 13.4 px per b
 
 Unverified: other fonts or machines, wrapped lines in a table cell or list item, nested
 structures, and the frontend's `Comfy.TextareaWidget.FontSize` at values other than 10 and 14.
-
-## #5
-
-Stage 2.
 
 ## #6 Vue node size
 
@@ -460,7 +455,7 @@ MarkdownNote and Vue rows were measured at font size 10 on one machine (see #4, 
 
 "None recorded" means no assumption was stated; the row is a new fact.
 
-| Item | Assumption before M0 | Measured (1.59.1, classic) |
+| Item | Assumption before measuring | Measured (1.59.1, classic) |
 |---|---|---|
 | Named restore | the named table is the one the frontend reads when present; keys missing from it get defaults | `NamedValuesRestore` is off by default: the named table is ignored, positional values decide. When the setting is on, the named table decides and missing keys get defaults |
 | `inputs` order from `serialize()` | the node definition's declaration order, widget sockets interleaved | connection sockets first, then widget sockets, each in declaration order; a node created by the frontend has the same order |
