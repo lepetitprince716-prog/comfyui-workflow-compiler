@@ -1,13 +1,9 @@
-<p align="right"><a href="README.md">English</a> · <a href="showcase/README.zh-CN.md">3 分钟教程与样板间</a></p>
+<p align="right"><a href="README.md">English</a> · <a href="showcase/README.zh-CN.md">教程与示例</a></p>
 
 <h1 align="center">comfyui-workflow-compiler (<code>cwc</code>)</h1>
 
 <p align="center">
   把扁平的 ComfyUI API 工作流（AI 编程助手生成的、ComfyUI 导出的、或手写的）一键编译成结构清晰、自动分组、原生拐点（Reroute）走线的 <code>.ui.json</code> 可视化画布，并自动校验导出 Prompt 的 100% 等价性。
-</p>
-
-<p align="center">
-  <strong>零第三方依赖</strong> · <strong>内置 702 个核心节点定义</strong> · <strong>免安装单文件 <code>cwc.pyz</code></strong> · <strong>7 套专业布局预设</strong> · <strong>画布内嵌使用指南卡</strong>
 </p>
 
 <p align="center">
@@ -24,33 +20,35 @@
 ## 为什么需要 `cwc`？
 
 ComfyUI 存在两套截然不同、默认互不相通的 JSON 格式：
-1. **API 格式（`Save (API Format)`）**：由 `{class_type, inputs}` 组成的扁平字典。无论是写 Python 脚本还是让 AI 编程助手（Claude Code、Cursor、Gemini、Codex）生成和审阅都非常轻松，但**拖进 ComfyUI 网页却没有排版布局**。
+1. **API 格式（`Export (API)`）**：由 `{class_type, inputs}` 组成的扁平字典。无论是写 Python 脚本还是让 AI 编程助手（Claude Code、Cursor、Gemini、Codex）生成和审阅都非常轻松，但**拖进 ComfyUI 网页却没有排版布局**。
 2. **UI 画布格式（`.ui.json`）**：前端 LiteGraph 的视觉场景图。每个节点都必须写死像素坐标、随渲染器（Classic / Vue）变化的宽高尺寸、包含隐藏伪控件（如 `control_after_generate`）的 `widgets_values` 位置数组、全局 `links` 槽位表以及分组外框坐标。如果让大模型直接手算 UI JSON，经常出现控件错位、节点重叠、连线横穿全屏的“意大利面条图”。
 
 `cwc` 就是这两套格式之间的**工作流编译器**：你（或 AI 助手）只需编写干净的 API JSON（可附带极简的 `_meta` 意图标签），`cwc` 会在毫秒级离线完成节点与类型校验、阶段自动分组、双渲染器防撞排版、原生拐点走线，并严格证明编译出的画布导出的 API Prompt 与输入完全一致。
 
 ---
 
-## 快速上手（三种零门槛方式）
+## 快速上手
 
-需要 **Python 3.10+**；核心编译器**只使用 Python 标准库，零第三方依赖**。
+需要 **Python 3.10 或更新版本**。`cwc` 只用标准库。
 
-### 方式一：免安装单文件 (`cwc.pyz`) 或 Windows/Mac 拖拽懒人包（推荐普通玩家）
-从 Releases 下载 `cwc.pyz`（仅 `~395 KB`）或 `cwc-portable.zip`（也可以在本地用 `python3 tools/build_pyz.py --portable -o dist` 一秒生成）：
+### 方式一：单个文件，不用安装
+从 [Releases](https://github.com/lepetitprince716-prog/comfyui-workflow-compiler/releases) 下载 `cwc.pyz` 或 `cwc-portable.zip`。在 ComfyUI 里用 Comfy 菜单、File、Export (API) 导出工作流。
 
-- **Windows 鼠标拖拽一键编译**：解压 `cwc-portable.zip`，直接把任意 ComfyUI API `.json` 文件拖到 **`compile-drop-here.bat`** 图标上松手。同目录下会立刻生成 `out/` 文件夹，里面包含可直接拖进 ComfyUI 网页的 `<名称>.ui.json` 和无需开 ComfyUI 就能预览的 `<名称>.svg` 矢量图！
-- **单文件命令行（Windows / macOS / Linux 免 `pip install`）**：
+- **Windows 拖拽**：解压 `cwc-portable.zip`，把导出的 `.json` 文件拖到 **`compile-drop-here.bat`** 上。文件旁边会出现 `out/` 文件夹，里面有 `<名称>.ui.json`（拖进 ComfyUI）和 `<名称>.svg`（画布的图）。
+- **命令行（Windows、macOS、Linux）**：
   ```bash
-  python3 dist/cwc.pyz compile showcase/03-optional-style-lora.json -o out
-  python3 dist/cwc.pyz render out/03-optional-style-lora.ui.json -o out/preview.svg
+  python3 cwc.pyz compile my_graph.json -o out
+  python3 cwc.pyz render out/my_graph.ui.json -o out/preview.svg
   ```
 
-### 方式二：`uvx` 免克隆一行即跑
+现在能下载的 v0.1.0 比这页旧：没有 `gallery` 和 `square` 预设，没有 `compile --portable` 和 `render --values`，也没有画布里的使用指南卡；检查没通过时，退出码也是 0。要用新版，请走方式二或方式三，或者克隆后运行 `python3 tools/build_pyz.py --portable -o dist` 自己生成。
+
+### 方式二：用 `uvx` 运行
 ```bash
 uvx --from git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler cwc compile graph.json -o out
 ```
 
-### 方式三：本地克隆安装（适合开发者与 AI Agent）
+### 方式三：克隆后安装
 ```bash
 git clone https://github.com/lepetitprince716-prog/comfyui-workflow-compiler
 cd comfyui-workflow-compiler
@@ -67,31 +65,31 @@ wrote out/hires.api.json
 wrote out/hires.report.json
 ```
 
-直接把生成的 `out/hires.ui.json` 拖进 ComfyUI 画布即可打开。`hires.api.json` 是该画布导出的等价 API Prompt（可选模块默认旁路），`hires.report.json` 记录了所有几何测量值与检查结论。
+把生成的 `out/hires.ui.json` 拖进 ComfyUI 画布就能打开。那条警告只是说画布太宽，加 `--preset square` 会折成几行。`hires.api.json` 是该画布导出的等价 API Prompt（可选模块默认旁路），`hires.report.json` 记录了所有几何测量值与检查结论。
 
-> **想看手把手图文教程？** 请打开 **[3 分钟手把手教程与工作流样板间 (`showcase/README.zh-CN.md`)](showcase/README.zh-CN.md)**；如果你平时用 Claude Code / Cursor / Codex / Antigravity 写工作流，直接看下方 **[1 分钟防呆快速配置（Agent 一键上手）](#1-分钟防呆快速配置agent-一键上手)**。
->
-> **想直接下载免插件成品画布 + 自动扫参脚本？** 前往配套主仓 **[`agent-genops` Releases (`v0.1.0`)](https://github.com/lepetitprince716-prog/agent-genops/releases/tag/v0.1.0)** 一键下载 **[`agent-comfyui-starter-v0.1.0.zip`](https://github.com/lepetitprince716-prog/agent-genops/releases/download/v0.1.0/agent-comfyui-starter-v0.1.0.zip)**：内含 `cwc` 编译好的零自定义节点 `.ui.json` 画布（`Fast-12 OPD + 20 秒高清修复` 与 `可选画风 LoRA 旁路对比`）、纯标准库 `comfy_sweep.py` 测速/锐度脚本，以及配套免费 SFW 开源权重 **[civitai.com/user/lepetitprince716355](https://civitai.com/user/lepetitprince716355)**。
+第一次用 `cwc`，先看[分步教程](showcase/README.zh-CN.md)。想在 Claude Code、Cursor、Codex 或 Antigravity 里用它，见[给编程助手配置](#给编程助手配置)。
+
+现成的画布：[starter pack](https://github.com/lepetitprince716-prog/agent-genops/releases/tag/v0.1.0)。
 
 ---
 
-## 给 AI 编程助手（Coding Agents）使用
+## 给 AI 编程助手使用
 
-### 1 分钟防呆快速配置（Agent 一键上手）
+### 给编程助手配置
 
-#### 方式 A：全自动复制粘贴提示词（最省心，零手动配置）
-直接把下面这段话原样发给 **Claude Code、Antigravity、Codex、Cursor 或 Gemini CLI**，让 Agent 自己把工具和 Skill 一次配齐：
+#### 方式 A：让 agent 自己装
+把这段话发给 **Claude Code、Antigravity、Codex、Cursor 或 Gemini CLI**：
 
 ```text
 请帮我配置 comfyui-workflow-compiler (cwc) 并接入你的技能库：
 1. 安装 `cwc` 命令：优先运行 `uv tool install git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler`（没有 uv 可改用 `pip install --user git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler`，或免安装使用 `uvx --from git+https://github.com/lepetitprince716-prog/comfyui-workflow-compiler cwc`）。
 2. 从 https://github.com/lepetitprince716-prog/comfyui-workflow-compiler 把 `skills/comfyui-workflow-compiler/SKILL.md` 安装到你当前生效的 skills / rules 目录。
 3. 运行 `cwc presets` 验证环境可用，并读一遍 `cwc guide`。
-以后凡是我让你写 ComfyUI 工作流，一律先写声明式 API JSON，再用 `cwc compile --preset square --portable`（需要宽屏多步对比时用 `--preset gallery`）编译并修到 `ok`，最后用 `cwc render ... --values` 输出预览图给我确认。
+以后凡是我让你写 ComfyUI 工作流，一律先写声明式 API JSON，再用 `cwc compile --portable`（想要紧凑的画布加 `--preset square`，有好几张预览图时加 `--preset gallery`）编译并修到 `ok`，最后用 `cwc render ... --values` 输出预览图给我确认。
 ```
 
-#### 方式 B：一行命令永久安装 CLI + Skill（macOS / Linux）
-全局安装一次 `cwc` 命令行，再按你使用的 Agent 把内置 Skill 文件夹复制过去即可：
+#### 方式 B：自己装（macOS / Linux）
+先装 `cwc` 命令，再把自带的 skill 复制给你的编程助手：
 
 ```bash
 # 1. 全局安装 cwc（二选一：推荐 uv tool，或直接用 pip）
@@ -113,20 +111,19 @@ git clone --depth 1 https://github.com/lepetitprince716-prog/comfyui-workflow-co
 | **OpenCode / Pi / 通用 Agent** | `mkdir -p ~/.agents/skills && cp -R /tmp/cwc-skill/skills/comfyui-workflow-compiler ~/.agents/skills/` |
 | **Cursor** | 将 `skills/comfyui-workflow-compiler/SKILL.md` 复制到项目的 `.cursor/rules/cwc.mdc`（或对话时直接 `@SKILL.md`） |
 
-> **Windows / 懒得装环境提示**：甚至不需要 `git` 或 `pip`——从 Releases 下载单文件 `cwc.pyz` 放进目录，直接让 Agent 调 `python dist/cwc.pyz guide` 和 `python dist/cwc.pyz compile ...` 即可开箱即用。
+> **没有 `git` 或 `pip`？** 从 Releases 下载 `cwc.pyz` 放进项目文件夹，让 agent 运行 `python cwc.pyz guide` 和 `python cwc.pyz compile ...`。
 
-#### 方式 C：配好后怎么使唤 Agent（日常开箱模板）
-配置完成后，以后做任何 ComfyUI 工作流，直接说人话就行：
+#### 配好后这样说
 
 ```text
 帮我做一个 <你的模型/任务> 的两阶段 ComfyUI 工作流，带可选 LoRA 开关、阶段预览和画布内使用指南卡。
-用 cwc 编译（`--preset square --portable`），把所有报错和警告修到 `ok`，并用 `--values` 渲染预览图给我看。
+用 cwc 编译（`--portable`），把所有报错和警告修到 `ok`，并用 `--values` 渲染预览图给我看。
 （如果用到第三方自定义节点，补一句：节点定义取自 `--nodedefs http://127.0.0.1:8188` 或导出的 `object_info.json`。）
 ```
 
-### 四步极速离线闭环
+### agent 会做什么
 
-本仓库自带即插即用的 Agent 技能包 [`skills/comfyui-workflow-compiler/SKILL.md`](skills/comfyui-workflow-compiler/SKILL.md)。Agent 只需跑通四步极速离线闭环：
+skill 在 [`skills/comfyui-workflow-compiler/SKILL.md`](skills/comfyui-workflow-compiler/SKILL.md)。agent 离线分四步做：
 
 1. `cwc guide`：打印单页编写规范（输入格式、所有 `_meta` 与 `_workflow` 键的作用，以及带可选 LoRA 的完整示例）。
 2. `cwc node TYPE`：查询任意节点的输入插槽、控件默认值、下拉框枚举值与输出类型；`cwc node --search KW` 支持按关键词搜索全部 702 个内置核心节点。
@@ -213,7 +210,7 @@ wrote out/steps.report.json
 
 ## 七套布局预设
 
-通过 `--preset <名称>`（或 JSON 顶层的 `_workflow.layout.preset`）即可切换排版架构；运行 `cwc presets` 可查看每种预设的适用场景。下面是同一个 12 节点工作流 `landscape.json` 在五套经典预设下的实机编译效果，以及新增的 **`gallery`**（宽屏多步预览画廊）与 **`square`**（四方形 / 4:3 紧凑仪表盘）两套预设：
+通过 `--preset <名称>`（或 JSON 顶层的 `_workflow.layout.preset`）即可切换排版架构；运行 `cwc presets` 可查看每种预设的适用场景。前五套的图用的是同一个 12 节点工作流 `landscape.json`。
 
 ### `bento`（默认便当盒网格）
 
@@ -260,18 +257,13 @@ wrote out/steps.report.json
 
 将第一列固定为上下堆叠的 `Models` 与 `Controls`，后续处理阶段依次命名为 `Step 1`、`Step 2`、`Step 3`，专为教学文章与分步演示工作流打造。
 
-### `gallery`（多步预览与对照画廊）
+### `gallery`
 
-专为**带中间步骤预览或可选 A/B 对比分支的多阶段工作流**打造：
-- 左侧固定 `Controls` 驾驶舱（超过 5 个控件时自动拆为紧凑的左右双列，不再把整张画布拉出纵向大空洞），经 80 px 竖向中轴通道与右侧主干流水线齐平展开，最终成品预览紧贴右上角。
-- 自动识别并把中间阶段的预览组（如一阶段构图预览、ROI 裁剪框预览）及可选对照模块紧贴停靠在对应主干步骤正下方（`dock_steps` + 中轴右侧紧凑吸顶），彻底消除传统排版中主干下方的大片死空间。
-- 统一放大输出、中间预览与可选对照区的预览窗口（至少 `560 × 540` 像素）；配合节点级 `_meta.ui_collapsed: true`，可在保留阶段分组的前提下折叠纯连线节点（如 `VAEDecode`、`BasicGuider`、`DisableNoise`），让整张画布紧凑且条理清晰。
+适合有好几张预览图或要做 A/B 对比的工作流。`Controls` 固定在左上角，成品图在右上角，每一步的预览图放在那一步下面，预览图都放大到至少 560 × 540 像素。想再省地方，给没有设置项的节点（比如 `VAEDecode`）加上 `_meta.ui_collapsed: true`。
 
-### `square`（四方形 / 4:3 紧凑仪表盘）
+### `square`
 
-专为**不想左右长距离拖动、偏爱接近正方形（`1.0–1.7:1`）一屏全览**的多阶段工作流与截图展示打造：
-- 当整张画布长宽比超过 `1.85:1` 时，自动按行宽均衡原则将多阶段流水线折叠为上下多层，跨行连线通过中间 80 px 水平总线走廊干净走线（`wrap_rows: true`），同时保持每一行内部严格从左到右、零连线穿模（`G2 = 0`、`C3 = 0`、`G9` 全绿）。
-- 中间步骤预览与可选对照模块直接收纳在各行内部宽度内（不往右侧凸出），折行后的下层直接利用左上角指南卡下方的完整宽度，适合笔记本屏幕、4:3 教程配图及多步复杂工作流。
+把很宽的工作流折成几行，接近正方形，不用左右拖。适合笔记本屏幕和截图。
 
 ### `auto`（根据图规模自动选型）
 
@@ -327,17 +319,7 @@ ComfyUI 的 **702 个核心节点定义**已直接打包在 `cwc` 内部。若�
 
 E7 也涵盖 `cwc` 不认识的 `_meta` 键：以 `ui_` 开头的是错误并提示最接近的键；其他的是警告。同一个节点上一个 `_meta` 键被另一个键覆盖时，会给出一条 E7 警告，点出两个键并提示该删哪个（退出码和 `ok` 不变）。优先级顺序：`ui_role: cockpit` 高于 `ui_group`，`ui_group` 高于 `ui_role: plumbing`，`ui_optional` 高于 `ui_role` 的 `cockpit` 和 `plumbing`。
 
-`cwc` 已接受但当前暂不渲染的预留键（`ui_locked`、`ui_expose`、`_workflow.locale`）每次编译汇总为一条 `E8` info 结论（退出码和 `ok` 不变）。（`_workflow.title`、`_workflow.groups.<id>.note` 与 `_meta.ui_note` 现已直接渲染为画布左上角首屏的 `MarkdownNote` 快速使用指南卡。）
-
-</details>
-
-<details>
-<summary>相对本仓库初版变更的行为</summary>
-
-- `cwc node TYPE` 传入未知类型时退出码为 3（初版为 4）；搜索无匹配时退出码为 1（初版为 0）。
-- 以 `ui_` 开头但非 `cwc` 支持的 `_meta` 键现为错误（E7，退出码 3），防止拼写错误静默失效。
-- 暂未渲染的预留键会在 E8 info 结论中明确点名。
-- 同节点上被高优先级键覆盖的 `_meta` 键会触发 E7 警告。
+`cwc` 已接受但当前暂不渲染的预留键（`ui_locked`、`ui_expose`、`_workflow.locale`）每次编译汇总为一条 `E8` info 结论（退出码和 `ok` 不变）。（`_workflow.title`、`_workflow.groups.<id>.note` 与 `_meta.ui_note` 会显示在画布左上角的 `MarkdownNote` 使用指南卡里。）
 
 </details>
 
@@ -367,32 +349,14 @@ E7 也涵盖 `cwc` 不认识的 `_meta` 键：以 `ui_` 开头的是错误并提
 
 ---
 
-## 架构文档与项目状态
+## 更多文档（英文）
 
-- **当前已就绪**：完整编译管线（`normalize` → `instantiate` → `annotate` → `layout` → `route` → `notes` → `verify`）、七套布局预设（含宽屏多步预览专用 `gallery` 与四方形/4:3 紧凑仪表盘专用 `square`）、画布内嵌 `MarkdownNote` 使用指南卡（通过 `C5`/`G8` 校验）、`--portable` 可移植编译、`_meta.ui_collapsed` 组内管道节点折叠、`render --values` 参数与预览框可视化、六个核心命令、单文件免安装包构建器（`tools/build_pyz.py`）、Agent 技能包（[`skills/`](skills/comfyui-workflow-compiler/SKILL.md)）以及 [`showcase/`](showcase/README.zh-CN.md) 教程样板间。
-- **下一阶段计划（M3）**：保持拓扑不变的无损画布整理（`cwc beautify`）、二阶段通道加宽路由、以及 PNG 工作流元数据嵌入与提取（`cwc embed` / `cwc extract`）。
-
-深度工程与前端实测文档（英文）：
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — 模块边界、排版算法与校验规则。
-- [`docs/m0-findings.md`](docs/m0-findings.md) — 基于真实 ComfyUI 0.45.0 / frontend 1.59.1 的浏览器自动化实测结论。
-- [`docs/m1-templates.md`](docs/m1-templates.md) — 控件位置模板与隐藏伪控件（`control_after_generate` 等）推导。
-- [`docs/m2-frontend-facts.md`](docs/m2-frontend-facts.md) — 前端分组归属、Classic/Vue 节点包围盒与拐点走线几何事实。
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)：模块、排版规则和检查项。
+- [`docs/m0-findings.md`](docs/m0-findings.md)：ComfyUI 前端怎样加载节点、算大小和导出，在 ComfyUI 0.45.0 / frontend 1.59.1 上实测。
+- [`docs/m1-templates.md`](docs/m1-templates.md)：`cwc learn` 怎样推出自定义节点的控件顺序。
+- [`docs/m2-frontend-facts.md`](docs/m2-frontend-facts.md)：前端怎样处理分组、节点边框、连线和 reroute。
 
 运行单元测试：`python3 -m unittest discover -s tests`（仅在运行 `tools/oracle/` 真实浏览器校验台或用 [`tools/make_readme_images.py`](tools/make_readme_images.py) 重新截取 README 画布图时才需要 Playwright）。
-
-<details>
-<summary>里程碑 (Milestones)</summary>
-
-| 里程碑 | 核心内容 | 状态 |
-|---|---|---|
-| M0 | 真实前端浏览器校验台；测量布局算法依赖的底层常数（`tools/oracle/`、`docs/m0-findings.md`） | 已完成 |
-| M1 | 节点实例化与等价性证明；将 API 图编译为导出相同 Prompt 的画布（`docs/m1-templates.md`） | 已完成 |
-| M2 | 七套布局预设（含 `gallery` 与 `square`）、双渲染器排版与原生连线路由检查（`docs/ARCHITECTURE.md`、`docs/m2-frontend-facts.md`） | 已完成 |
-| M3 | 画布内嵌 `MarkdownNote` 导览指南卡（已完成）；二阶段拐点走线优化、已有画布无损整理（`beautify`）、PNG 嵌入与提取 | 进行中 |
-| M4 | 编程 Agent 技能包（[`skills/`](skills/comfyui-workflow-compiler/SKILL.md)）、`cwc.pyz` 免安装懒人打包（`tools/build_pyz.py`）与 [`showcase/`](showcase/README.zh-CN.md) 样板间 | 已完成 |
-| M5 | 首个正式版之后的可选扩展 | 计划中 |
-
-</details>
 
 ## 开源许可 (Licence)
 

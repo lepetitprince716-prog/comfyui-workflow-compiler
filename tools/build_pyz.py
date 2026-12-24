@@ -148,7 +148,7 @@ Works on Windows, macOS, and Linux with stock Python 3.10+:
 # Compile an API graph into a ComfyUI canvas (编译 API 图为画布)
 python3 cwc.pyz compile examples/03-optional-style-lora.json -o out
 
-# Choose a layout preset: bento, tower-preview, swimlanes, cockpit-split, stepped, auto
+# Choose a layout preset: bento, tower-preview, swimlanes, cockpit-split, stepped, gallery, square, auto
 python3 cwc.pyz compile examples/03-optional-style-lora.json --preset tower-preview -o out
 
 # Render an SVG preview without starting ComfyUI (不启动 ComfyUI 直接生成 SVG 预览)

@@ -1,12 +1,12 @@
 <p align="right"><a href="README.md">English</a> · <a href="../README.zh-CN.md">返回主 README</a></p>
 
-# 3 分钟手把手教程与工作流样板间 (Showcase)
+# 教程与示例工作流
 
 本目录收录了开箱即用的 ComfyUI 编写图（`.json`）以及由 `cwc` 编译好的成品画布（`.ui.json`）。你可以直接把这里的任意 `.ui.json` 文件拖进 ComfyUI 浏览器窗口，立刻体验自动分组、驾驶舱提取和原生拐点（Reroute）走线的效果。
 
 ---
 
-## 样板间一览
+## 示例工作流
 
 | 样板文件 | 布局预设 | 规模 | 核心演示点 |
 |---|---|---|---|
@@ -16,22 +16,21 @@
 
 ---
 
-## 教程 1：普通 ComfyUI 玩家的「零命令行 / 一键拖拽」用法
+## 教程 1：把乱掉的工作流排整齐
 
-如果你在 ComfyUI 里连出了一团乱麻的“意大利面条图”，或者手里有一份脚本导出的 API JSON，想把它变成整整齐齐的分块画布：
+### 第 1 步：导出工作流
+在 ComfyUI 里打开 Comfy 菜单、File、**Export (API)**。也可以先用本目录里的示例 `.json`。
 
-### 第 1 步：从 ComfyUI 导出 API 格式 JSON
-在 ComfyUI 设置里开启 **Dev Mode Options（开发者选项）**，点击菜单上的 **Save (API Format)** 导出 `.json` 文件（或者直接拿本目录下的 `.json` 试手）。
-
-### 第 2 步：一键编译
-- **Windows 拖拽懒人法**：下载并解压 `cwc-portable.zip`，直接用鼠标把 `.json` 文件拖到 **`compile-drop-here.bat`** 图标上松手。
-- **macOS / Linux / 单文件法**：下载单文件 `cwc.pyz`（仅 `377 KB`，无需 `pip install`，无需配虚拟环境），运行：
+### 第 2 步：编译
+两个文件都在 [Releases](https://github.com/lepetitprince716-prog/comfyui-workflow-compiler/releases) 页面。需要 Python 3.10 或更新版本。
+- **Windows 拖拽**：下载并解压 `cwc-portable.zip`，把 `.json` 文件拖到 **`compile-drop-here.bat`** 上。
+- **命令行**：下载 `cwc.pyz`，运行：
   ```bash
-  python3 cwc.pyz compile 03-optional-style-lora.json -o out
+  python3 cwc.pyz compile my_graph.json -o out
   ```
 
 ### 第 3 步：拖回 ComfyUI 画布
-打开同目录下自动生成的 `out/` 文件夹，把里面的 `03-optional-style-lora.ui.json` 拖进 ComfyUI 网页即可！所有正负提示词和画布尺寸都归拢在最左侧的 `01 Controls` 驾驶舱，模型、采样器、解码器按数据流顺序整齐排列。
+打开 `out/` 文件夹，把 `my_graph.ui.json` 拖进浏览器里的 ComfyUI。所有正负提示词和画布尺寸都归拢在最左侧的 `01 Controls` 驾驶舱，模型、采样器、解码器按数据流顺序整齐排列。
 
 ---
 
@@ -69,13 +68,17 @@
 
 编译时加上 `--all-enabled`，`cwc` 会同时校验「默认旁路」与「全部可选模块开启（`<name>.full.api.json`）」两条通路是否都 100% 合法。
 
-### 3. 一键切换 5 套布局预设 (`--preset`)
+### 3. 换布局预设（`--preset`）
 你可以在命令行传 `--preset <名称>`，或者在 JSON 顶层写 `"_workflow": {"format": 1, "layout": {"preset": "<名称>"}}`：
 - `bento`（默认）：主干走上排、控制分支与可选模块走下排，长图自动折行。
 - `tower-preview`：把最右侧的输出组撑大到至少 `880×680` 像素，边调参数边看大图预览。
 - `swimlanes`：多条 ControlNet / 遮罩分支各自对齐在它所控制的采样阶段正下方。
 - `cockpit-split`：适合 60+ 节点的巨型工作流，把核心控制项（提示词、尺寸、种子）与次要调参框上下分舱。
 - `stepped`：按 `Step 1`、`Step 2`、`Step 3` 分列编号，最适合做教学演示工作流。
+- `gallery`：有好几张预览图或要做 A/B 对比时用，每一步的预览图放在那一步下面。
+- `square`：把很宽的工作流折成几行，不用左右拖。
+
+现在能下载的 v0.1.0 还没有 `gallery` 和 `square`，要用请[从仓库安装](../README.zh-CN.md#快速上手)。
 
 ---
 
@@ -85,4 +88,4 @@
 
 直接把仓库里的 [`../skills/comfyui-workflow-compiler/SKILL.md`](../skills/comfyui-workflow-compiler/SKILL.md) 挂载给你的 Agent，或者对它说：
 
-> *「请使用 `cwc`（`python3 cwc.pyz`）帮我编写一个【你的需求】ComfyUI 工作流。先运行 `python3 cwc.pyz guide` 阅读格式规范，用 `python3 cwc.pyz node --search <关键词>` 查询节点插槽，再用 `python3 cwc.pyz compile graph.json -o out` 编译校验，直到零错误输出 `.ui.json` 画布。」*
+> *「请使用 `cwc`（`python3 cwc.pyz`）帮我编写一个【你的需求】ComfyUI 工作流。先运行 `python3 cwc.pyz guide` 阅读格式规范，用 `python3 cwc.pyz node --search <关键词>` 查询节点插槽，再用 `python3 cwc.pyz compile graph.json -o out` 编译，把提示的问题改到摘要行显示 ok。」*
